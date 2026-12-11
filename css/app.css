@@ -39,7 +39,7 @@ body{
   display:flex;align-items:center;justify-content:space-between;gap:16px;
   padding:14px clamp(14px,3vw,34px);
   border-bottom:1px solid var(--line);
-  background:rgba(8,13,23,.72);
+  background:#080d17;
   backdrop-filter:blur(8px);
   position:sticky;top:0;z-index:20;
 }
@@ -63,7 +63,7 @@ body{
   display:flex;gap:4px;overflow-x:auto;
   padding:10px clamp(10px,3vw,30px);
   border-bottom:1px solid var(--line);
-  background:rgba(11,18,32,.6);
+  background:#0b1220;
   position:sticky;top:61px;z-index:19;
   scrollbar-width:none;
 }

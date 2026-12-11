@@ -1,5 +1,5 @@
 /* Hearthkeep — offline cache. Bump VERSION when files change. */
-const VERSION = "hearthkeep-v1";
+const VERSION = "hearthkeep-v2";
 const ASSETS = [
   "./",
   "index.html",

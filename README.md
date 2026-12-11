@@ -6,6 +6,7 @@ Built for [Hackstead: Winterfest](https://hackstead.devpost.com/) — theme: *Wi
 Winter emergencies remove exactly what most apps depend on: power, signal, and the ability to read a screen quickly with cold hands. Hearthkeep is a single-page app that installs to a phone home screen, keeps every byte of its state on the device, and keeps working in aeroplane mode with the heating already off.
 
 Live app: **https://hadangs516.github.io/hearthkeep/**
+Sample console, no setup questions: **https://hadangs516.github.io/hearthkeep/?sample=1**
 
 ---
 
@@ -14,8 +15,8 @@ Live app: **https://hadangs516.github.io/hearthkeep/**
 | Screen | What it is |
 | --- | --- |
 | **Console** | Readiness score (0–100) for this household, the three highest-value actions left, and a live **freeze forecast**: with the heat off, when does the indoor temperature reach 16 °C, 10 °C and 0 °C? A strip converts that into clock times — layers on, vulnerable people out, drip the taps, pipes at risk. |
-| **Readiness** | A 34-item audit in seven weighted categories (heat 25, health 20, water 15, power 15, food 10, comms 8, documents 7). Items appear or disappear with the household: an infant adds bottle warming, a generator adds the CO rule, a well adds the no-mains flushing plan. |
-| **Kit** | Quantities **computed** from the household rather than copied from a generic list: 4 L water × person × 3 days, 3 no-cook meals × person, 7 days of prescriptions, batteries per flashlight. Printable. |
+| **Readiness** | A 38-item audit in seven weighted categories (heat 25, health 20, water 15, power 15, food 10, comms 8, documents 7): 30 items always shown, 8 that appear only when the household needs them. An infant adds bottle warming and the 16 °C sleep rule, a generator adds the CO rule, a well adds the no-mains flushing plan. |
+| **Kit** | Quantities **computed** from the household rather than copied from a generic list: 4 L water × person × 3 days, 9 no-cook meals × person (3 a day for 3 days), 7 days of prescriptions, batteries per flashlight. Printable. |
 | **Playbook** | Two timed response scripts — heat outage and power outage — with a clock that keeps running while the tab is closed, and a "why" line under every step so the instruction can be judged, not just obeyed. |
 | **Block** | A block-relay sheet: the two or three neighbours who would be in danger, their flags (over 70, lives alone, medical device), check-in state, and a call script. |
 | **About** | The model, its assumptions, and what the app deliberately does not do. |

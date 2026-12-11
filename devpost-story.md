@@ -9,9 +9,9 @@ I wanted to build the opposite: a console for the household that has already los
 Hearthkeep is a single-page winter emergency console. You answer four questions about the household once, and then:
 
 - **Readiness score (0–100).** A weighted audit across heat, health, water, power, food, comms and documents. Heat and health carry 45 of the 100 points, because a burst pipe and a cold elderly person are what a cold snap is actually made of. Conditional items appear with the household: an infant adds bottle warming without power, a generator adds the carbon-monoxide rule, a well adds the no-mains flushing plan.
-- **Freeze forecast.** It runs a cooling model on the building itself and converts it into clock times: layers on, vulnerable people out, drip the taps, pipes at risk. At −12 °C in an older house with the heat off, pipes reach 0 °C indoors in about 21 hours — and the app says the time, not just the number.
+- **Freeze forecast.** It runs a cooling model on the building itself and converts it into clock times: layers on, vulnerable people out, drip the taps, room air at 0 °C. At −12 °C in an older house with the heat off, room air reaches 0 °C in about 21.6 hours — and the app says the time, not just the number. The model is room air, so pipes inside outside walls can freeze sooner, and the app says that too.
 - **Timed playbooks.** Heat outage and power outage, nine steps each, with a clock that keeps running while the tab is closed, and a "why" line under every step so the instruction can be judged instead of obeyed.
-- **A counted kit.** Quantities computed from the household: 4 L of water per person per day for three days, 3 no-cook meals per person per day, 7 days of prescriptions, batteries per flashlight.
+- **A counted kit.** Quantities computed from the household: 4 L of water per person per day for three days, 9 no-cook meals per person (3 a day for 3 days), 7 days of prescriptions, batteries per flashlight.
 - **Block relay.** The two or three neighbours who would be in danger, what makes them vulnerable, whether they have been checked on, and a call script.
 
 All of it installs to a home screen and keeps working in aeroplane mode.
@@ -21,7 +21,7 @@ All of it installs to a home screen and keeps working in aeroplane mode.
 Vanilla HTML, CSS and JavaScript. No framework, no build step, no dependencies, no third-party request — about 60 KB in total, so it opens instantly on a cold phone with a low battery.
 
 - `js/engine.js` holds the two things worth testing: the cooling model, `T(t) = T_out + (T_in − T_out)·e^(−t/τ)`, with `τ` set by building type (10 h cabin → 90 h apartment with heated neighbours), and the weighted readiness score.
-- `js/data.js` holds the content — the 34-item audit, the two playbooks, the kit rules — so the model stays separate from the prose.
+- `js/data.js` holds the content — the 38-item audit (30 always on, 8 conditional), the two playbooks, the kit rules — so the model stays separate from the prose.
 - `js/app.js` is state and rendering: a tiny store in `localStorage`, one render function per screen, hand-written SVG for the dial and the cooling curve.
 - `sw.js` precaches every file on first load. That is what makes "offline" true rather than decorative.
 - `tests/smoke.py` drives a real Chromium: first-run setup, the score changing when an item is ticked, the forecast changing with outdoor temperature, the playbook clock, kit quantities for the household, persistence across reload, and a reload with the network cut.

@@ -7,7 +7,9 @@ const ENGINE = (() => {
   function applies(item, profile) {
     if (!item.condition) return true;
     if (item.condition === "always") return true;
-    return Boolean(profile[item.condition]);
+    // Audit items use the singular ("infant"); the profile stores the count as "infants".
+    const key = { infant: "infants" }[item.condition] || item.condition;
+    return Boolean(profile[key]);
   }
 
   // ---- heat loss ----------------------------------------------------------

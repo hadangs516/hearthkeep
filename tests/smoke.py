@@ -72,6 +72,13 @@ def main():
         kit = page.inner_text("#view-kit table")
         print("kit row 1:", kit.split("\n")[1] if "\n" in kit else kit[:80])
         if "48 L" not in kit: failures.append("kit water quantity should be 48 L for 4 people")
+        if "36 meals" not in kit: failures.append("kit no-cook food should be 36 meals (3 meals x 3 days x 4 people)")
+
+        # an infant in the profile switches on the infant-only audit items
+        applied = page.evaluate("""() => { const p = {adults:2,children:0,infants:1,elderly:0,heating:"gas",shell:"old",medical:false,car:false,pets:false,well:false,generator:false};
+            return AUDIT.flatMap(c => c.items).filter(i => ENGINE.applies(i, p)).map(i => i.id); }""")
+        if "f4" not in applied or "m7" not in applied:
+            failures.append(f"infant condition did not switch on f4/m7: {applied}")
 
         # block relay
         page.click('.tab[data-view="block"]')
@@ -101,6 +108,16 @@ def main():
         if "Hearthkeep" not in page.content(): failures.append("app did not render offline from the service worker cache")
         else: print("offline reload: rendered from cache")
         ctx.set_offline(False)
+
+        # ?sample=1 opens the sample console straight away (the link on the submission page)
+        ctx2 = b.new_context()
+        p2 = ctx2.new_page()
+        p2.goto(f"http://127.0.0.1:{PORT}/?sample=1", wait_until="networkidle")
+        p2.wait_for_timeout(400)
+        if p2.is_visible("#setup"): failures.append("?sample=1 still showed the setup dialog")
+        if not p2.is_visible(".dial-num"): failures.append("?sample=1 did not render the console")
+        else: print("?sample=1: console opened, score", p2.text_content(".dial-num"))
+        ctx2.close()
 
         b.close()
 

@@ -80,8 +80,8 @@ const AUDIT = [
 /* Household water is counted, not guessed: 4 L per person per day for 3 days,
    plus 1 L per pet per day, plus 1 L per infant for sterilising. */
 const KIT_RULES = [
-  { id: "water", label: "Drinking water", unit: "L", per: "4 L × person × 3 days", fn: h => h.adults * 12 + h.children * 12 + h.elderly * 12 + 12, note: "Infant counts as a person; add 1 L for sterilising." },
-  { id: "food", label: "No-cook food", unit: "kWh-free meals", per: "1 meal × 3 × person", fn: h => (h.adults + h.children + h.elderly) * 3, note: "Infants: formula for 3 days instead." },
+  { id: "water", label: "Drinking water", unit: "L", per: "4 L × person × 3 days", fn: h => (h.adults + h.children + h.elderly + (h.infants || 0)) * 12, note: "Infant counts as a person; add 1 L for sterilising." },
+  { id: "food", label: "No-cook food", unit: "kWh-free meals", per: "3 meals × 3 days × person", fn: h => (h.adults + h.children + h.elderly) * 9, note: "Infants: formula for 3 days instead." },
   { id: "batteries", label: "AA batteries", unit: "cells", per: "4 per flashlight", fn: h => 4 * Math.max(2, h.adults) },
   { id: "cash", label: "Cash", unit: "local", per: "3 days of small expenses", fn: () => 3, fmt: () => "3 days' worth in small notes" },
   { id: "petfood", label: "Pet food", unit: "days", per: "3 days", fn: h => (h.pets ? 3 : 0) },
@@ -96,12 +96,12 @@ const PLAYBOOKS = {
       { at: 0, title: "Check whether it is only you", detail: "Ask a neighbour, or look at the utility's outage map on a phone. If the whole building or street is out, skip to the shut-off step and call the utility's emergency line.", why: "If it is only your house, it is usually the boiler, and it can often be reset in a minute." },
       { at: 5, title: "Reset the boiler once", detail: "Find the reset button or the low-pressure fault code. Press reset once and listen for the pump. If it locks out again, stop — do not keep resetting.", why: "Repeated resets flood the combustion chamber with fuel." },
       { at: 15, title: "Close off the rooms you are not using", detail: "Shut doors to bedrooms, bathrooms and the garage. Roll a towel along the bottom of exterior doors. Pick one room to live in.", why: "Heating one small room with bodies, blankets and sunlight adds hours before pipes are at risk." },
+      { at: 20, title: "Check the vulnerable first", detail: "Call or knock on anyone over 70, anyone living alone, and anyone with a baby or a medical device. Do it in person if you can.", why: "Hypothermia in the home starts with confusion, so the people at risk stop calling for help — and they need to hear from you before the night deepens." },
       { at: 30, title: "Locate the main water shut-off", detail: "Find it now, before you need it. Turn the valve a quarter turn and back so you know it moves.", why: "If a pipe splits at 3 a.m., you have minutes to stop the flow." },
       { at: 60, title: "Charge everything and fill containers", detail: "Charge phones and power banks, fill the bathtub and any large pots if the water is still running. Note the indoor temperature in your coldest room.", why: "Water pressure can drop when the utility loses power, and you cannot count on it coming back." },
       { at: 180, title: "Set the drip", detail: "If the forecast stays below −5 °C, open the taps on exterior walls to a pencil-lead stream. Open cabinet doors under sinks on outside walls.", why: "Moving water freezes far more slowly than still water, and warm room air reaches the pipes." },
       { at: 360, title: "Re-read the temperature", detail: "If the coldest room is below 12 °C and falling, move to the next step of your plan: a warm room at a neighbour's, a shelter, or a hotel.", why: "You want to leave on your own terms, in daylight, not at 2 a.m. with a frozen car." },
-      { at: 720, title: "Decide: ride it out or winterise", detail: "Staying? Keep one room above 10 °C, keep taps dripping, and keep people off the floor. Going? Shut the main water valve, open the lowest tap, and drain the system before you leave.", why: "An empty pipe cannot burst, and a burst pipe is the expensive part of an outage." },
-      { at: 1440, title: "Check the vulnerable first", detail: "Call or knock on anyone over 70, anyone living alone, and anyone with a baby or a medical device. Do it in person if you can.", why: "Hypothermia in the home starts with confusion, so the people at risk stop calling for help." }
+      { at: 720, title: "Decide: ride it out or winterise", detail: "Staying? Keep one room above 10 °C, keep taps dripping, and keep people off the floor. Going? Shut the main water valve, open the lowest tap, and drain the system before you leave.", why: "An empty pipe cannot burst, and a burst pipe is the expensive part of an outage." }
     ]
   },
   power: {

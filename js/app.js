@@ -40,7 +40,11 @@ function toast(msg) {
 }
 
 function hhmm(date) {
-  return date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  const time = date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  const midnight = (d) => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x; };
+  const days = Math.round((midnight(date) - midnight(new Date())) / 86400000);
+  if (days <= 0) return time;
+  return days === 1 ? `${time} tomorrow` : `${time} +${days}d`;
 }
 
 function peopleCount(p) {
@@ -84,19 +88,24 @@ function renderConsole() {
   const cool = ENGINE.cooling({ outdoor: out, indoor: t0, tau });
   const now = new Date();
   const freezeAt = new Date(now.getTime() + Math.min(cool.freeze, 72) * 3600 * 1000);
-  const dripAt = new Date(now.getTime() + Math.min(ENGINE.hoursTo(5, t0, out, tau), 72) * 3600 * 1000);
+  // Below −5 °C the playbook says to set the drip at the 3-hour mark; show the same hour here.
+  const dripHours = ENGINE.hoursTo(5, t0, out, tau);
+  const dripH = out <= -5 ? Math.min(3, dripHours) : dripHours;
+  const dripAt = new Date(now.getTime() + Math.min(dripH, 72) * 3600 * 1000);
   const at = (h) => new Date(now.getTime() + Math.min(isFinite(h) ? h : 72, 72) * 3600 * 1000);
 
   const fails = failList().slice(0, 3);
-  const waterNeed = peopleCount(p) * 12;
+  // Infants are stored as a separate count but drink like anyone else.
+  const waterPeople = peopleCount(p) + (p.infants || 0);
+  const waterNeed = waterPeople * 12;
   const alerts = [];
 
   if (cool.freeze < 96) {
     const sev = cool.freeze < 24 ? "bad" : "";
-    alerts.push(`<li class="alert ${sev}"><span>❄</span><span><b>Pipes at risk in ${ENGINE.fmtHours(cool.freeze)}</b> — if the heat stays off at ${out} °C, this ${SHELL_TAU[p.shell].label} reaches 0 °C indoors around <b>${hhmm(freezeAt)}</b>.</span></li>`);
+    alerts.push(`<li class="alert ${sev}"><span>❄</span><span><b>Pipes at risk in ${ENGINE.fmtHours(cool.freeze)}</b> — if the heat stays off at ${out} °C, room air in this ${SHELL_TAU[p.shell].label} reaches 0 °C around <b>${hhmm(freezeAt)}</b>. Pipes inside outside walls can freeze sooner.</span></li>`);
   }
   if (!S.checked.w1) {
-    alerts.push(`<li class="alert"><span>💧</span><span><b>Water is short.</b> This household needs ${waterNeed} L stored (4 L × ${peopleCount(p)} people × 3 days).</span></li>`);
+    alerts.push(`<li class="alert"><span>💧</span><span><b>Water is short.</b> This household needs ${waterNeed} L stored (4 L × ${waterPeople} people × 3 days).</span></li>`);
   }
   if (p.heating === "electric" && !p.generator) {
     alerts.push(`<li class="alert"><span>⚡</span><span><b>Electric heat, no backup.</b> A grid outage here also means no heat, so name a warm place to go before you need it.</span></li>`);
@@ -142,7 +151,7 @@ function renderConsole() {
         <div class="grid grid-3" style="margin-top:14px">
           <div><div class="big-time">${ENGINE.fmtHours(cool.comfort)}<small>to 16 °C</small></div></div>
           <div><div class="big-time">${ENGINE.fmtHours(cool.cold)}<small>to 10 °C</small></div></div>
-          <div><div class="big-time" style="color:var(--danger)">${ENGINE.fmtHours(cool.freeze)}<small>pipes at 0 °C</small></div></div>
+          <div><div class="big-time" style="color:var(--danger)">${ENGINE.fmtHours(cool.freeze)}<small>room air at 0 °C</small></div></div>
         </div>
         <svg class="chart" id="coolChart" viewBox="0 0 420 150" preserveAspectRatio="none" role="img" aria-label="Indoor temperature over 48 hours with heat off"></svg>
         <div class="plan-strip">
@@ -165,7 +174,7 @@ function renderConsole() {
         <h2>What this household needs</h2>
         <table>
           <tr><td>Drinking water</td><td class="num">${waterNeed} L</td></tr>
-          <tr><td>No-cook meals</td><td class="num">${peopleCount(p) * 3}</td></tr>
+          <tr><td>No-cook meals</td><td class="num">${peopleCount(p) * 9}</td></tr>
           <tr><td>Prescriptions</td><td class="num">7 days</td></tr>
           <tr><td>Power bank</td><td class="num">20,000 mAh</td></tr>
         </table>
@@ -201,7 +210,7 @@ function drawChart(cool, tout, t0) {
     ${gridLines.map((t) => `<line class="axis" x1="${padL}" x2="${W - padR}" y1="${y(t)}" y2="${y(t)}" opacity="0.5"/>
       <text class="tick" x="2" y="${y(t) + 3}">${t}°</text>`).join("")}
     <line class="threshold" x1="${padL}" x2="${W - padR}" y1="${y(0)}" y2="${y(0)}"/>
-    <text class="label" x="${W - padR - 44}" y="${y(0) - 4}">0 °C pipes</text>
+    <text class="label" x="${W - padR - 74}" y="${y(0) - 4}">room air 0 °C</text>
     <polyline class="curve" points="${pts.join(" ")}"/>
     <text class="tick" x="${padL}" y="${H - 6}">now</text>
     <text class="tick" x="${x(24)}" y="${H - 6}">24 h</text>
@@ -257,10 +266,11 @@ function renderAudit() {
 function renderKit() {
   const p = S.profile;
   const people = peopleCount(p);
+  const drinkers = people + (p.infants || 0);
   const rows = [
-    ["Drinking water", `${people * 12} L`, `4 L × ${people} people × 3 days`],
+    ["Drinking water", `${drinkers * 12} L`, `4 L × ${drinkers} people × 3 days`],
     ["Water for sterilising", `${p.infants ? p.infants * 3 : 0} L`, "1 L × infant × 3 days (0 if no infant)"],
-    ["No-cook food", `${people * 3} meals`, "3 meals × 3 days"],
+    ["No-cook food", `${people * 9} meals`, `3 meals × 3 days × ${people} people`],
     ["Pet food", p.pets ? "3 days" : "—", "pets counted separately from people"],
     ["Prescriptions", "7 days", "minimum buffer, not 3"],
     ["Power bank", "20,000 mAh", "≈ 4 full phone charges"],
@@ -542,14 +552,21 @@ $("#setupForm").addEventListener("submit", (e) => {
 });
 
 $("#setupDemo").addEventListener("click", () => {
-  S.profile = readSetup(true);
-  // A realistic starting point for a demo: the checks a careful household already has.
-  S.checked = { h1: true, h2: true, h5: true, p1: true, p2: true, p5: true, f1: true, f2: true, f3: true, m2: true, m5: true, c1: true, c2: true, d3: true };
-  save();
+  loadSample();
   $("#setup").hidden = true;
   go("console");
   toast("Sample household loaded");
 });
+
+/* A realistic starting point for a demo: the checks a careful household already has. */
+const SAMPLE_PROFILE = { adults: 2, children: 1, infants: 0, elderly: 1, heating: "gas", shell: "old", medical: false, car: true, pets: true, well: false, generator: false };
+const SAMPLE_CHECKS = { h1: true, h2: true, h5: true, p1: true, p2: true, p5: true, f1: true, f2: true, f3: true, m2: true, m5: true, c1: true, c2: true, d3: true };
+function loadSample() {
+  S.profile = structuredClone(SAMPLE_PROFILE);
+  S.checked = { ...SAMPLE_CHECKS };
+  S.view = "console";
+  save();
+}
 
 // service worker + install prompt + network chip
 if ("serviceWorker" in navigator) {
@@ -578,6 +595,9 @@ netChip();
 
 (function boot() {
   if (location.hash) S.view = location.hash.slice(1) || "console";
+  // ?sample=1 opens the sample household straight away — the link on the Devpost page.
+  const sample = new URLSearchParams(location.search).get("sample");
+  if (sample === "1" && !S.profile) loadSample();
   renderAll();
   if (!S.profile) openSetup();
 })();

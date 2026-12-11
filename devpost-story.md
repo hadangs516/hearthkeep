@@ -54,4 +54,4 @@ Vanilla HTML, CSS and JavaScript. No framework, no build step, no dependencies, 
 
 ## What I used tools for
 
-Built with an AI coding assistant (Claude, through the Pickle assistant) in a pair-programming loop, under my direction: I set the product, chose the cooling model and the weights, wrote and edited the audit items and playbook steps, ran every test, rejected two design revisions and cut three features. No third-party code, template or library is included; every line was written for this project during the hackathon.
+Built with an AI coding assistant (Claude, through the Pickle assistant) in a pair-programming loop, under my direction: I set the product, chose the cooling model and the weights, wrote and edited the audit items and playbook steps, ran every test, rejected two design revisions and cut three features. No third-party code, template or library is included; every line was written for this project during the hackathon. The demo video's narration is synthesized speech (`edge-tts`, the Microsoft neural voice `en-US-AndrewNeural`), scripted by me and generated; the screen it shows is a real recorded browser session.

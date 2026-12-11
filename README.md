@@ -7,6 +7,7 @@ Winter emergencies remove exactly what most apps depend on: power, signal, and t
 
 Live app: **https://hadangs516.github.io/hearthkeep/**
 Sample console, no setup questions: **https://hadangs516.github.io/hearthkeep/?sample=1**
+Demo video (3:25, unlisted): **https://youtu.be/oJifafrBwcM**
 
 ---
 
@@ -67,7 +68,7 @@ python3 tests/smoke.py         # needs Playwright + Chromium
 
 ## What I wrote myself, and what tools did
 
-Design, product decisions, content (audit items, playbook steps, model choice) and the code were produced in an AI-assisted pair-programming loop with an AI coding agent, under my direction: I specified the product, chose the physics model and the weights, reviewed every screen, ran the tests, and changed what did not work. No third-party code, no template, no library was copied in; every line in this repository was written for this project during the hackathon.
+Design, product decisions, content (audit items, playbook steps, model choice) and the code were produced in an AI-assisted pair-programming loop with an AI coding agent, under my direction: I specified the product, chose the physics model and the weights, reviewed every screen, ran the tests, and changed what did not work. No third-party code, no template, no library was copied in; every line in this repository was written for this project during the hackathon. The demo video's narration is synthesized speech (`edge-tts`, the Microsoft neural voice `en-US-AndrewNeural`), scripted by me and generated; the screen it shows is a real recorded browser session.
 
 ## What I would do next
 

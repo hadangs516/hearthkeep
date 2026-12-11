@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Hearthkeep — winter emergency console for a household</title>
+<meta name="description" content="Hearthkeep is an offline-first winter emergency console: it scores a household's cold-weather readiness, predicts when pipes will freeze during a heat outage, and runs a timed response playbook when the power or boiler fails." />
+<meta name="theme-color" content="#0b1220" />
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="css/app.css" />
+</head>
+<body>
+<a class="skip" href="#main">Skip to console</a>
+
+<header class="topbar">
+  <div class="brand">
+    <svg viewBox="0 0 24 24" aria-hidden="true" class="brand-mark"><path d="M12 2 3 9v13h7v-6h4v6h7V9z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 6.5c1.6 2 2.6 3.3 2.6 4.7a2.6 2.6 0 1 1-5.2 0c0-1.4 1-2.7 2.6-4.7z" fill="currentColor" opacity=".9"/></svg>
+    <div class="brand-text">
+      <strong>Hearthkeep</strong>
+      <span id="brandSub">household winter console</span>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <button id="installBtn" class="ghost small hidden" type="button">Install</button>
+    <div id="netChip" class="chip chip-ok" title="Hearthkeep stores everything on this device">
+      <span class="dot"></span><span id="netText">Offline ready</span>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="Sections">
+  <button class="tab" data-view="console" aria-current="page">Console</button>
+  <button class="tab" data-view="audit">Readiness</button>
+  <button class="tab" data-view="kit">Kit</button>
+  <button class="tab" data-view="playbook">Playbook</button>
+  <button class="tab" data-view="block">Block</button>
+  <button class="tab" data-view="about">About</button>
+</nav>
+
+<main id="main">
+  <section id="view-console" class="view"></section>
+  <section id="view-audit" class="view hidden"></section>
+  <section id="view-kit" class="view hidden"></section>
+  <section id="view-playbook" class="view hidden"></section>
+  <section id="view-block" class="view hidden"></section>
+  <section id="view-about" class="view hidden"></section>
+</main>
+
+<!-- First-run setup -->
+<div id="setup" class="modal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="setupTitle">
+    <div class="modal-head">
+      <span class="kicker">First run</span>
+      <h2 id="setupTitle">Tell Hearthkeep who it is protecting</h2>
+      <p class="muted">Four quick questions. Nothing leaves this device — the app is built to run with no signal.</p>
+    </div>
+    <form id="setupForm" autocomplete="off">
+      <fieldset>
+        <legend>Who lives here?</legend>
+        <div class="stepper-grid">
+          <label class="stepper"><span>Adults</span><input type="number" name="adults" min="0" max="12" value="2" inputmode="numeric" /></label>
+          <label class="stepper"><span>Children (2–17)</span><input type="number" name="children" min="0" max="12" value="0" inputmode="numeric" /></label>
+          <label class="stepper"><span>Infants (under 2)</span><input type="number" name="infants" min="0" max="6" value="0" inputmode="numeric" /></label>
+          <label class="stepper"><span>Over 70</span><input type="number" name="elderly" min="0" max="6" value="0" inputmode="numeric" /></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>How is the home heated?</legend>
+        <div class="choice-grid" data-field="heating">
+          <button type="button" class="choice" data-value="gas">Gas boiler</button>
+          <button type="button" class="choice" data-value="oil">Oil furnace</button>
+          <button type="button" class="choice" data-value="electric">Electric / heat pump</button>
+          <button type="button" class="choice" data-value="wood">Wood / pellet stove</button>
+          <button type="button" class="choice" data-value="district">District heating</button>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>What kind of building?</legend>
+        <div class="choice-grid" data-field="shell">
+          <button type="button" class="choice" data-value="apartment">Apartment, neighbours on both sides</button>
+          <button type="button" class="choice" data-value="detached">Detached house, recently insulated</button>
+          <button type="button" class="choice" data-value="old">Older house, thin walls</button>
+          <button type="button" class="choice" data-value="cabin">Cabin, mobile home, or single-room</button>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Anything that changes the plan?</legend>
+        <div class="toggle-grid">
+          <label class="toggle"><input type="checkbox" name="medical" /><span>Someone needs powered medical equipment</span></label>
+          <label class="toggle"><input type="checkbox" name="car" checked /><span>We have a car</span></label>
+          <label class="toggle"><input type="checkbox" name="pets" /><span>Pets</span></label>
+          <label class="toggle"><input type="checkbox" name="well" /><span>Water comes from a well or pump</span></label>
+          <label class="toggle"><input type="checkbox" name="generator" /><span>We own a generator</span></label>
+        </div>
+      </fieldset>
+      <div class="modal-actions">
+        <button type="submit" class="primary">Build my console</button>
+        <button type="button" class="ghost" id="setupDemo">Use a sample household</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="js/data.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

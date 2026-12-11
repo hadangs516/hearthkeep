@@ -1,0 +1,12 @@
+{
+  "name": "Hearthkeep — winter emergency console",
+  "short_name": "Hearthkeep",
+  "description": "Offline-first winter emergency console: household readiness score, freeze forecast for a heat outage, timed response playbooks, and a counted 72-hour kit.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0b1220",
+  "theme_color": "#0b1220",
+  "icons": [
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
